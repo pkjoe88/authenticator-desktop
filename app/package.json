@@ -1,0 +1,69 @@
+{
+  "build": {
+    "appId": "com.authenticator.desktop",
+    "copyright": "Copyright (c) Authenticator Extension contributors (MIT)",
+    "directories": {
+      "output": "../dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "scan-overlay.html",
+      "icon.ico",
+      "ext/**/*",
+      "package.json"
+    ],
+    "linux": {
+      "category": "Utility",
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "dir"
+        },
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "AppImage"
+        }
+      ],
+      "icon": "ext/images/icon128.png"
+    },
+    "productName": "Authenticator",
+    "win": {
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "zip"
+        },
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "dir"
+        }
+      ],
+      "icon": "icon.ico"
+    }
+  },
+  "description": "Authenticator browser extension as a standalone Windows/Linux desktop app. Electron wrapper around the real extension UI and TOTP logic (Authenticator-Extension/Authenticator, MIT).",
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "license": "MIT",
+  "main": "main.js",
+  "name": "authenticator-desktop",
+  "private": true,
+  "scripts": {
+    "dist": "electron-builder --win --linux --x64",
+    "dist:linux": "electron-builder --linux --x64",
+    "dist:win": "electron-builder --win --x64",
+    "start": "electron ."
+  },
+  "version": "8.0.2"
+}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Scan QR Code</title>
+<style>
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    font-family: sans-serif;
+    user-select: none;
+  }
+  #layer {
+    position: fixed;
+    inset: 0;
+    cursor: crosshair;
+  }
+  #box {
+    position: fixed;
+    display: none;
+    border: 2px solid #4da3ff;
+    background: transparent;
+    /* Dim everything outside the selection. */
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+  }
+  #hint {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    font-size: 15px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div id="layer"></div>
+<div id="box"></div>
+<div id="hint">拖曳框選 QR 碼 &nbsp;·&nbsp; Esc 或按右鍵取消</div>
+<script>
+  (function () {
+    var api = window.__AUTHENTICATOR_DESKTOP_API__;
+    var layer = document.getElementById("layer");
+    var box = document.getElementById("box");
+    var startX = 0;
+    var startY = 0;
+    var dragging = false;
+
+    function updateBox(x, y) {
+      var left = Math.min(startX, x);
+      var top = Math.min(startY, y);
+      var width = Math.abs(x - startX);
+      var height = Math.abs(y - startY);
+      box.style.left = left + "px";
+      box.style.top = top + "px";
+      box.style.width = width + "px";
+      box.style.height = height + "px";
+    }
+
+    layer.addEventListener("mousedown", function (e) {
+      if (e.button !== 0) {
+        return;
+      }
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      box.style.display = "block";
+      updateBox(e.clientX, e.clientY);
+    });
+
+    layer.addEventListener("mousemove", function (e) {
+      if (!dragging) {
+        return;
+      }
+      updateBox(e.clientX, e.clientY);
+    });
+
+    layer.addEventListener("mouseup", function (e) {
+      if (!dragging || e.button !== 0) {
+        return;
+      }
+      dragging = false;
+      var left = Math.min(startX, e.clientX);
+      var top = Math.min(startY, e.clientY);
+      var width = Math.abs(e.clientX - startX);
+      var height = Math.abs(e.clientY - startY);
+      if (width < 20 || height < 20) {
+        box.style.display = "none";
+        return;
+      }
+      api.overlayDone({ x: left, y: top, width: width, height: height });
+    });
+
+    layer.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+      api.overlayCancel();
+    });
+
+    window.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        api.overlayCancel();
+      }
+    });
+  })();
+</script>
+</body>
+</html>
